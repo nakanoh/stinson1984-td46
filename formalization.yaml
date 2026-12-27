@@ -1,0 +1,71 @@
+schema_version: "0.4"
+
+project:
+  name: "Nonexistence of a Pair of Orthogonal Latin Squares of Order 6 (Stinson 1984)"
+  description: >-
+    Self-contained Lean 4 / Mathlib (v4.36.0) formalization of Euler's 36 Officers
+    Problem — the nonexistence of a transversal design TD(4, 6) and equivalently
+    the nonexistence of a pair of mutually orthogonal Latin squares of order 6 —
+    following Douglas R. Stinson's short combinatorial proof (J. Combin. Theory Ser. A
+    36 (1984), 373–376). Formalized and kernel-verified with AI assistance, using
+    zero sorry, zero native_decide, and only the standard three Lean axioms.
+  license: "Apache-2.0"
+  authors:
+    - "Hirofumi Nakano"
+  responsible_maintainers:
+    - "Hirofumi Nakano"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05B15"
+    - "05B30"
+    - "05C35"
+
+sources:
+  - title: "A Short Proof of the Nonexistence of a Pair of Orthogonal Latin Squares of Order Six"
+    authors:
+      - "Douglas R. Stinson"
+    type: "journal article"
+    location: "https://doi.org/10.1016/0097-3165(84)90046-3"
+    relationship: "formalizes"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Gemini"
+      models:
+        - "Gemini"
+
+review:
+  status: "Self-reviewed; AI-assisted formalization, kernel-verified with Lean 4.36.0 and Mathlib v4.36.0"
+
+verification:
+  scope: >-
+    Proves both Stinson1984.TD46.not_nonempty_td46 (nonexistence of a transversal
+    design TD(4, 6)) and Stinson1984.not_exists_orthogonal_latin_squares_six
+    (nonexistence of a pair of mutually orthogonal Latin squares of order 6,
+    Euler's 36 Officers Problem) via Stinson (1984), Lemmas 1–5 (F₂ rank bound,
+    double counting, triangle-free 3-regular graph H, Property (A), and symmetric
+    difference elimination of |Y| = 12). Zero native_decide is used anywhere.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+declarations:
+  - lean: "Stinson1984.TD46.not_nonempty_td46"
+    module: "Solution"
+    status: "proved"
+    note: "Nonexistence of a transversal design TD(4, 6) via Stinson (1984)."
+  - lean: "Stinson1984.not_exists_orthogonal_latin_squares_six"
+    module: "Solution"
+    status: "proved"
+    note: "Direct equivalence from MOLS(6) to TD(4, 6) combined with not_nonempty_td46."
+
+acknowledgements: >-
+  Douglas R. Stinson (1984) for the short combinatorial proof; the Lean 4 and
+  Mathlib4 communities; formalized and verified with AI assistance.
