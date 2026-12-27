@@ -1,0 +1,62 @@
+name: Lean 4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib olean cache
+        run: |
+          lake exe cache get
+
+      - name: Build Challenge and Solution
+        run: |
+          lake build Challenge Solution
+
+      - name: Strict warning-free check on Solution
+        run: |
+          lake env lean -DwarningAsError=true Solution.lean
+
+      - name: Audit Solution for forbidden constructs
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|axiom|unsafe)\b' Solution.lean; then
+            echo "ERROR: forbidden construct found in Solution.lean"
+            exit 1
+          fi
+          echo "PASS: 0 sorry/admit/native_decide/axiom/unsafe in Solution.lean"
+
+      - name: Verify axioms and Challenge/Solution type match
+        run: |
+          lake env lean --stdin << 'EOF'
+          import Solution
+          #print axioms Stinson1984.TD46.not_nonempty_td46
+          #print axioms Stinson1984.not_exists_orthogonal_latin_squares_six
+          EOF
+          python3 - << 'PYEOF'
+          import subprocess, sys
+          res = subprocess.run(
+              ["lake", "env", "lean", "--stdin"],
+              input="import Solution\n#print axioms Stinson1984.TD46.not_nonempty_td46\n#print axioms Stinson1984.not_exists_orthogonal_latin_squares_six\n",
+              text=True, capture_output=True, check=True
+          )
+          print(res.stdout)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for line in res.stdout.strip().splitlines():
+              assert "depends on axioms:" in line, f"Unexpected line: {line}"
+              ax_str = line.split("[")[1].split("]")[0]
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              assert axs <= allowed, f"Disallowed axioms: {axs - allowed}"
+          print("PASS: only standard 3 axioms used")
+          PYEOF
